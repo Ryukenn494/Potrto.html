@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Alex Rendra — Portfolio</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #0d0d0d;
+      --surface: #141414;
+      --border: rgba(255,255,255,0.07);
+      --text: #e8e4dc;
+      --muted: #7a7570;
+      --accent: #c9a96e;
+      --accent-dim: rgba(201,169,110,0.12);
+      --white: #f5f1eb;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* ── Custom Cursor ── */
+    #cursor {
+      position: fixed; top: 0; left: 0; z-index: 9999;
+      width: 10px; height: 10px;
+      background: var(--accent);
+      border-radius: 50%;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      transition: width .25s, height .25s, opacity .25s;
+    }
+    #cursor-ring {
+      position: fixed; top: 0; left: 0; z-index: 9998;
+      width: 36px; height: 36px;
+      border: 1px solid rgba(201,169,110,0.5);
+      border-radius: 50%;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      transition: transform .12s ease, width .25s, height .25s;
+    }
+    body:has(a:hover) #cursor, body:has(button:hover) #cursor { width: 18px; height: 18px; }
+    body:has(a:hover) #cursor-ring, body:has(button:hover) #cursor-ring { width: 56px; height: 56px; opacity: 0.4; }
+
+    /* ── Noise Overlay ── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.035'/%3E%3C/svg%3E");
+      pointer-events: none;
+      opacity: 0.6;
+    }
+
+    /* ── Navigation ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 28px 60px;
+      background: linear-gradient(to bottom, rgba(13,13,13,0.95), transparent);
+      backdrop-filter: blur(0px);
+      transition: backdrop-filter .4s, background .4s;
+    }
+    nav.scrolled {
+      background: rgba(13,13,13,0.92);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 22px;
+      font-weight: 400;
+      color: var(--white);
+      letter-spacing: 0.02em;
+      text-decoration: none;
+    }
+    .nav-logo span { color: var(--accent); }
+    .nav-links { display: flex; gap: 40px; list-style: none; }
+    .nav-links a {
+      font-size: 13px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color .3s;
+    }
+    .nav-links a:hover { color: var(--accent); }
+
+    /* ── Hero ── */
+    #hero {
+      position: relative; z-index: 1;
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+      justify-content: flex-end;
+      padding: 0 60px 80px;
+      overflow: hidden;
+    }
+    .hero-bg-line {
+      position: absolute;
+      top: 0; right: 160px; bottom: 0;
+      width: 1px;
+      background: linear-gradient(to bottom, transparent, var(--border) 20%, var(--border) 80%, transparent);
+      opacity: 0.5;
+    }
+    .hero-bg-line:nth-child(2) { right: 320px; opacity: 0.2; }
+    .hero-year {
+      position: absolute; top: 42%; right: 60px;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 180px;
+      font-weight: 300;
+      color: rgba(255,255,255,0.025);
+      letter-spacing: -0.04em;
+      line-height: 1;
+      user-select: none;
+    }
+    .hero-tag {
+      display: inline-flex; align-items: center; gap: 10px;
+      font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 28px;
+      opacity: 0; animation: fadeUp .8s .2s forwards;
+    }
+    .hero-tag::before {
+      content: ''; width: 32px; height: 1px; background: var(--accent);
+    }
+    h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(58px, 8vw, 110px);
+      font-weight: 300;
+      line-height: 0.95;
+      letter-spacing: -0.02em;
+      color: var(--white);
+      opacity: 0; animation: fadeUp .9s .35s forwards;
+    }
+    h1 em { font-style: italic; color: var(--accent); }
+    .hero-sub {
+      max-width: 420px;
+      margin-top: 28px;
+      font-size: 15px; line-height: 1.7;
+      color: var(--muted);
+      opacity: 0; animation: fadeUp .9s .5s forwards;
+    }
+    .hero-actions {
+      display: flex; align-items: center; gap: 28px;
+      margin-top: 44px;
+      opacity: 0; animation: fadeUp .9s .65s forwards;
+    }
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 12px;
+      padding: 14px 32px;
+      background: var(--accent);
+      color: #0d0d0d;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px; font-weight: 500;
+      letter-spacing: 0.06em; text-transform: uppercase;
+      border: none; cursor: none; text-decoration: none;
+      transition: background .3s, transform .3s;
+    }
+    .btn-primary:hover { background: #dbb87e; transform: translateY(-2px); }
+    .btn-ghost {
+      font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--muted); text-decoration: none;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 3px;
+      transition: color .3s, border-color .3s;
+    }
+    .btn-ghost:hover { color: var(--text); border-color: var(--muted); }
+    .scroll-hint {
+      position: absolute; bottom: 40px; right: 60px;
+      display: flex; align-items: center; gap: 12px;
+      font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase;
+      color: var(--muted);
+      writing-mode: vertical-rl;
+      opacity: 0; animation: fadeIn 1s 1.2s forwards;
+    }
+    .scroll-hint::after {
+      content: ''; width: 1px; height: 48px;
+      background: linear-gradient(to bottom, var(--muted), transparent);
+    }
+
+    /* ── Section Base ── */
+    section { position: relative; z-index: 1; }
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 60px; }
+    .section-label {
+      display: inline-flex; align-items: center; gap: 14px;
+      font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase;
+      color: var(--accent); margin-bottom: 20px;
+    }
+    .section-label::before {
+      content: ''; width: 24px; height: 1px; background: var(--accent);
+    }
+    .section-num {
+      color: rgba(201,169,110,0.3);
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 11px;
+    }
+
+    /* ── About ── */
+    #about { padding: 130px 0; }
+    .about-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 100px; align-items: center;
+    }
+    .about-img-wrap {
+      position: relative;
+    }
+    .about-img-wrap::before {
+      content: '';
+      position: absolute; inset: -16px 16px 16px -16px;
+      border: 1px solid var(--border);
+      z-index: 0;
+    }
+    .about-img-placeholder {
+      position: relative; z-index: 1;
+      width: 100%; aspect-ratio: 3/4;
+      background: var(--surface);
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+    }
+    .about-img-placeholder svg { opacity: 0.12; width: 80px; }
+    .about-img-overlay {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      padding: 24px;
+      background: linear-gradient(to top, rgba(13,13,13,0.9), transparent);
+      z-index: 2;
+    }
+    .about-stat { font-size: 11px; letter-spacing: 0.12em; color: var(--muted); }
+    .about-stat strong {
+      display: block;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 36px; font-weight: 300;
+      color: var(--accent); line-height: 1;
+    }
+    .about-content h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(36px, 4vw, 52px);
+      font-weight: 300; line-height: 1.1;
+      color: var(--white); margin-bottom: 24px;
+    }
+    .about-content p {
+      font-size: 15px; line-height: 1.8;
+      color: var(--muted); margin-bottom: 18px;
+    }
+    .skills-list {
+      display: flex; flex-wrap: wrap; gap: 8px;
+      margin-top: 32px;
+    }
+    .skill-tag {
+      padding: 7px 16px;
+      border: 1px solid var(--border);
+      font-size: 12px; letter-spacing: 0.08em;
+      color: var(--muted);
+      transition: border-color .3s, color .3s, background .3s;
+    }
+    .skill-tag:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-dim);
+    }
+
+    /* ── Work / Projects ── */
+    #work { padding: 130px 0; }
+    .work-header {
+      display: flex; align-items: flex-end; justify-content: space-between;
+      margin-bottom: 64px;
+    }
+    .work-header h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(40px, 5vw, 64px);
+      font-weight: 300; line-height: 1;
+      color: var(--white);
+    }
+    .view-all {
+      font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--muted); text-decoration: none;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 3px;
+      white-space: nowrap; margin-bottom: 8px;
+      transition: color .3s;
+    }
+    .view-all:hover { color: var(--accent); }
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 2px;
+    }
+    .project-card {
+      position: relative;
+      background: var(--surface);
+      overflow: hidden;
+      cursor: none;
+    }
+    .project-card:nth-child(1) { grid-column: span 7; }
+    .project-card:nth-child(2) { grid-column: span 5; }
+    .project-card:nth-child(3) { grid-column: span 4; }
+    .project-card:nth-child(4) { grid-column: span 8; }
+    .project-thumb {
+      width: 100%;
+      aspect-ratio: 16/10;
+      background: linear-gradient(135deg, var(--surface), #1c1c1c);
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+      transition: transform .6s cubic-bezier(.16,1,.3,1);
+    }
+    .project-card:nth-child(1) .project-thumb { background: linear-gradient(135deg, #1a1510, #2a1f0e); }
+    .project-card:nth-child(2) .project-thumb { background: linear-gradient(135deg, #0e151a, #0d1f2a); }
+    .project-card:nth-child(3) .project-thumb { background: linear-gradient(135deg, #141a0e, #1f2a0d); }
+    .project-card:nth-child(4) .project-thumb { background: linear-gradient(135deg, #1a0e15, #2a0d1f); }
+    .project-icon { font-size: 56px; opacity: 0.15; transition: opacity .4s, transform .4s; }
+    .project-card:hover .project-thumb { transform: scale(1.03); }
+    .project-card:hover .project-icon { opacity: 0.25; transform: scale(1.1); }
+    .project-info {
+      padding: 20px 24px 24px;
+      border-top: 1px solid var(--border);
+    }
+    .project-cat {
+      font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase;
+      color: var(--accent); margin-bottom: 6px;
+    }
+    .project-info h3 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 22px; font-weight: 400;
+      color: var(--white); margin-bottom: 6px;
+      transition: color .3s;
+    }
+    .project-card:hover .project-info h3 { color: var(--accent); }
+    .project-info p {
+      font-size: 13px; color: var(--muted); line-height: 1.6;
+    }
+    .project-link {
+      position: absolute; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(13,13,13,0.7);
+      backdrop-filter: blur(4px);
+      opacity: 0; transition: opacity .3s;
+      text-decoration: none;
+    }
+    .project-card:hover .project-link { opacity: 1; }
+    .project-link span {
+      padding: 12px 28px;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase;
+    }
+
+    /* ── Services ── */
+    #services { padding: 130px 0; border-top: 1px solid var(--border); }
+    .services-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      background: var(--border);
+      margin-top: 60px;
+    }
+    .service-card {
+      background: var(--bg);
+      padding: 44px 36px;
+      transition: background .3s;
+    }
+    .service-card:hover { background: var(--surface); }
+    .service-num {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 13px; color: var(--accent);
+      margin-bottom: 28px; display: block;
+    }
+    .service-card h3 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 28px; font-weight: 400;
+      color: var(--white); margin-bottom: 14px;
+    }
+    .service-card p {
+      font-size: 14px; line-height: 1.75;
+      color: var(--muted);
+    }
+    .service-tags {
+      display: flex; flex-wrap: wrap; gap: 6px;
+      margin-top: 20px;
+    }
+    .s-tag {
+      font-size: 11px; color: var(--muted);
+      border: 1px solid var(--border); padding: 4px 10px;
+    }
+
+    /* ── Testimonials ── */
+    #testimonials { padding: 130px 0; }
+    .testimonials-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 2px; margin-top: 60px;
+    }
+    .testimonial {
+      background: var(--surface);
+      padding: 44px;
+      transition: background .3s;
+    }
+    .testimonial:hover { background: #1a1a1a; }
+    .quote-mark {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 80px; line-height: .6;
+      color: var(--accent); opacity: 0.4;
+      margin-bottom: 16px; display: block;
+    }
+    .testimonial p {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 20px; font-weight: 300; font-style: italic;
+      line-height: 1.6; color: var(--text);
+      margin-bottom: 28px;
+    }
+    .testimonial-author { display: flex; align-items: center; gap: 14px; }
+    .t-avatar {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: var(--accent-dim);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 18px; color: var(--accent);
+    }
+    .t-name { font-size: 14px; color: var(--white); margin-bottom: 2px; }
+    .t-role { font-size: 12px; color: var(--muted); }
+
+    /* ── Contact ── */
+    #contact { padding: 130px 0 100px; }
+    .contact-inner {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 100px; align-items: start;
+    }
+    .contact-left h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(42px, 5vw, 68px);
+      font-weight: 300; line-height: 1.05;
+      color: var(--white); margin-bottom: 20px;
+    }
+    .contact-left p {
+      font-size: 15px; line-height: 1.75;
+      color: var(--muted); margin-bottom: 40px;
+    }
+    .contact-info { list-style: none; }
+    .contact-info li {
+      display: flex; align-items: center; gap: 14px;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px; color: var(--muted);
+    }
+    .contact-info li:first-child { border-top: 1px solid var(--border); }
+    .contact-info li a { color: var(--text); text-decoration: none; transition: color .3s; }
+    .contact-info li a:hover { color: var(--accent); }
+    .ci-label { color: var(--accent); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; min-width: 64px; }
+
+    /* Form */
+    .form-group { margin-bottom: 20px; }
+    .form-group label {
+      display: block; font-size: 11px;
+      letter-spacing: 0.14em; text-transform: uppercase;
+      color: var(--muted); margin-bottom: 8px;
+    }
+    .form-group input, .form-group textarea, .form-group select {
+      width: 100%; padding: 14px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif; font-size: 14px;
+      outline: none; resize: none;
+      transition: border-color .3s;
+      -webkit-appearance: none;
+    }
+    .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+      border-color: var(--accent);
+    }
+    .form-group textarea { height: 120px; }
+    .form-group select option { background: var(--surface); }
+    .btn-submit {
+      width: 100%; padding: 16px;
+      background: var(--accent);
+      color: #0d0d0d;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px; font-weight: 500;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      border: none; cursor: none;
+      transition: background .3s;
+    }
+    .btn-submit:hover { background: #dbb87e; }
+
+    /* ── Footer ── */
+    footer {
+      position: relative; z-index: 1;
+      border-top: 1px solid var(--border);
+      padding: 36px 60px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .footer-copy {
+      font-size: 12px; color: var(--muted);
+      letter-spacing: 0.06em;
+    }
+    .social-links { display: flex; gap: 24px; list-style: none; }
+    .social-links a {
+      font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--muted); text-decoration: none; transition: color .3s;
+    }
+    .social-links a:hover { color: var(--accent); }
+
+    /* ── Reveal Animations ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+    .reveal {
+      opacity: 0; transform: translateY(32px);
+      transition: opacity .7s ease, transform .7s ease;
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    .reveal-delay-1 { transition-delay: .1s; }
+    .reveal-delay-2 { transition-delay: .2s; }
+    .reveal-delay-3 { transition-delay: .3s; }
+
+    /* ── Mobile ── */
+    @media (max-width: 900px) {
+      nav { padding: 22px 24px; }
+      .nav-links { display: none; }
+      #hero { padding: 0 24px 60px; }
+      .hero-year { font-size: 100px; right: 20px; }
+      .container { padding: 0 24px; }
+      .about-grid, .contact-inner { grid-template-columns: 1fr; gap: 48px; }
+      .projects-grid { grid-template-columns: 1fr; }
+      .project-card:nth-child(n) { grid-column: span 1; }
+      .services-grid { grid-template-columns: 1fr; }
+      .testimonials-grid { grid-template-columns: 1fr; }
+      footer { flex-direction: column; gap: 16px; text-align: center; }
+      .scroll-hint { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Custom Cursor -->
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- Navigation -->
+<nav id="navbar">
+  <a href="#hero" class="nav-logo">Wangsa<span>.</span>Rafi</a>
+  <ul class="nav-links">
+    <li><a href="#about">Tentang</a></li>
+    <li><a href="#work">Karya</a></li>
+    <li><a href="#services">Layanan</a></li>
+    <li><a href="#contact">Kontak</a></li>
+  </ul>
+</nav>
+
+<!-- Hero -->
+<section id="hero">
+  <div class="hero-bg-line"></div>
+  <div class="hero-bg-line"></div>
+  <div class="hero-year">2025</div>
+
+  <div class="hero-tag">Creative Developer &amp; Designer</div>
+  <h1>Crafting<br><em>Digital</em><br>Experiences</h1>
+  <p class="hero-sub">Saya membangun antarmuka yang indah, fungsional, dan bermakna — dari konsep hingga produk siap pakai.</p>
+  <div class="hero-actions">
+    <a href="#work" class="btn-primary">Lihat Karya →</a>
+    <a href="#contact" class="btn-ghost">Mari Berkolaborasi</a>
+  </div>
+
+  <div class="scroll-hint">Scroll</div>
+</section>
+
+<!-- About -->
+<section id="about">
+  <div class="container">
+    <div class="about-grid">
+      <div class="about-img-wrap reveal">
+        <div class="about-img-placeholder">
+          <svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="40" cy="28" r="16" stroke="white" stroke-width="1.5"/>
+            <path d="M8 72c0-17.7 14.3-32 32-32s32 14.3 32 32" stroke="white" stroke-width="1.5"/>
+          </svg>
+          <div class="about-img-overlay">
+            <div class="about-stat">
+              <strong>1+</strong>
+              Tahun Pengalaman
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="about-content">
+        <div class="section-label reveal"><span class="section-num">01</span>Tentang Saya</div>
+        <h2 class="reveal reveal-delay-1">Desainer &amp; Developer <em style="font-style:italic;color:var(--accent)">Fullstack</em></h2>
+        <p class="reveal reveal-delay-2">Saya Wangsa — seorang kreator digital berbasis di Bandung yang berfokus pada persilangan antara estetika dan teknologi. Setiap proyek saya kerjakan dengan ketelitian dan passion.</p>
+        <p class="reveal reveal-delay-2">Dengan latar belakang di UI/UX Design dan Frontend Development, saya membantu brand dan startup menciptakan produk digital yang tidak hanya cantik, tetapi juga benar-benar berfungsi.</p>
+        <div class="skills-list reveal reveal-delay-3">
+          <span class="skill-tag">UI / UX Design</span>
+          <span class="skill-tag">React &amp; Next.js</span>
+          <span class="skill-tag">Figma</span>
+          <span class="skill-tag">Node.js</span>
+          <span class="skill-tag">Motion Design</span>
+          <span class="skill-tag">Branding</span>
+          <span class="skill-tag">Tailwind CSS</span>
+          <span class="skill-tag">TypeScript</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Work -->
+<section id="work">
+  <div class="container">
+    <div class="work-header">
+      <div>
+        <div class="section-label reveal"><span class="section-num">02</span>Karya Pilihan</div>
+        <h2 class="reveal reveal-delay-1">Proyek<br>Terbaru</h2>
+      </div>
+      <a href="#" class="view-all reveal">Semua Proyek →</a>
+    </div>
+
+    <div class="projects-grid reveal">
+      <div class="project-card">
+        <a href="#" class="project-link"><span>Lihat Proyek</span></a>
+        <div class="project-thumb"><div class="project-icon">🛒</div></div>
+        <div class="project-info">
+          <div class="project-cat">E-Commerce · 2024</div>
+          <h3>Nusantara Market</h3>
+          <p>Platform belanja lokal dengan pengalaman yang personal dan efisien.</p>
+        </div>
+      </div>
+      <div class="project-card">
+        <a href="#" class="project-link"><span>Lihat Proyek</span></a>
+        <div class="project-thumb"><div class="project-icon">📊</div></div>
+        <div class="project-info">
+          <div class="project-cat">SaaS · 2024</div>
+          <h3>AnalyticsHub</h3>
+          <p>Dashboard data real-time untuk tim bisnis modern.</p>
+        </div>
+      </div>
+      <div class="project-card">
+        <a href="#" class="project-link"><span>Lihat Proyek</span></a>
+        <div class="project-thumb"><div class="project-icon">🎨</div></div>
+        <div class="project-info">
+          <div class="project-cat">Branding · 2023</div>
+          <h3>Studio Rasa</h3>
+          <p>Identitas visual untuk studio kuliner artisan Jakarta.</p>
+        </div>
+      </div>
+      <div class="project-card">
+        <a href="#" class="project-link"><span>Lihat Proyek</span></a>
+        <div class="project-thumb"><div class="project-icon">🏥</div></div>
+        <div class="project-info">
+          <div class="project-cat">HealthTech · 2023</div>
+          <h3>MediCare App</h3>
+          <p>Aplikasi konsultasi dokter online dengan UX yang ramah dan accessible.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Services -->
+<section id="services">
+  <div class="container">
+    <div class="section-label reveal"><span class="section-num">03</span>Layanan</div>
+    <h2 class="reveal reveal-delay-1" style="font-family:'Cormorant Garamond',serif;font-size:clamp(40px,5vw,60px);font-weight:300;color:var(--white);">Apa yang Saya<br><em style="font-style:italic;color:var(--accent)">Tawarkan</em></h2>
+
+    <div class="services-grid">
+      <div class="service-card reveal">
+        <span class="service-num">/ 01</span>
+        <h3>UI / UX Design</h3>
+        <p>Desain antarmuka yang intuitif dan menarik, berangkat dari riset pengguna hingga prototype hi-fi yang siap dikembangkan.</p>
+        <div class="service-tags">
+          <span class="s-tag">Figma</span>
+          <span class="s-tag">Prototyping</span>
+          <span class="s-tag">User Research</span>
+        </div>
+      </div>
+      <div class="service-card reveal reveal-delay-1">
+        <span class="service-num">/ 02</span>
+        <h3>Frontend Development</h3>
+        <p>Implementasi antarmuka yang cepat, responsif, dan aksesibel menggunakan teknologi web modern.</p>
+        <div class="service-tags">
+          <span class="s-tag">React</span>
+          <span class="s-tag">Next.js</span>
+          <span class="s-tag">Animation</span>
+        </div>
+      </div>
+      <div class="service-card reveal reveal-delay-2">
+        <span class="service-num">/ 03</span>
+        <h3>Brand Identity</h3>
+        <p>Membangun identitas visual yang kohesif dan berkarakter — dari logo hingga panduan brand yang komprehensif.</p>
+        <div class="service-tags">
+          <span class="s-tag">Logo</span>
+          <span class="s-tag">Typography</span>
+          <span class="s-tag">Brand Guide</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Testimonials -->
+<section id="testimonials">
+  <div class="container">
+    <div class="section-label reveal"><span class="section-num">04</span>Testimoni</div>
+    <div class="testimonials-grid">
+      <div class="testimonial reveal">
+        <span class="quote-mark">"</span>
+        <p>Wangsa mengubah visi kami menjadi produk yang luar biasa. Desainnya tidak hanya indah — fungsional dan meningkatkan konversi kami hingga 40%.</p>
+        <div class="testimonial-author">
+          <div class="t-avatar">B</div>
+          <div>
+            <div class="t-name">Budi Santoso</div>
+            <div class="t-role">CEO, Nusantara Market</div>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial reveal reveal-delay-1">
+        <span class="quote-mark">"</span>
+        <p>Kolaborasi terbaik yang pernah saya alami. Wangsa tidak hanya cepat, tetapi juga sangat memperhatikan detail dan selalu proaktif memberikan solusi kreatif.</p>
+        <div class="testimonial-author">
+          <div class="t-avatar">S</div>
+          <div>
+            <div class="t-name">Sari Dewi</div>
+            <div class="t-role">Product Manager, AnalyticsHub</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Contact -->
+<section id="contact">
+  <div class="container">
+    <div class="contact-inner">
+      <div class="contact-left">
+        <div class="section-label reveal"><span class="section-num">05</span>Kontak</div>
+        <h2 class="reveal reveal-delay-1">Ada Proyek<br><em style="font-style:italic;color:var(--accent)">Menarik?</em></h2>
+        <p class="reveal reveal-delay-2">Saya selalu terbuka untuk proyek baru, kolaborasi kreatif, atau sekadar ngobrol tentang ide yang sedang kamu pikirkan.</p>
+        <ul class="contact-info reveal reveal-delay-2">
+          <li><span class="ci-label">Email</span><a href="mailto:alex@rendra.dev">Wangsa@Rafi.dev</a></li>
+          <li><span class="ci-label">Phone</span><a href="tel:+6281234567890">+62 812-3456-7890</a></li>
+          <li><span class="ci-label">Lokasi</span><span>Sukabumi, Jawa Barat 🇮🇩</span></li>
+          <li><span class="ci-label">Status</span><span style="color:#6dbe6d">● Tersedia untuk Proyek</span></li>
+        </ul>
+      </div>
+
+      <div class="reveal reveal-delay-1">
+        <div class="form-group">
+          <label>Nama Lengkap</label>
+          <input type="text" placeholder="Nama kamu..."/>
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" placeholder="email@domain.com"/>
+        </div>
+        <div class="form-group">
+          <label>Jenis Proyek</label>
+          <select>
+            <option value="">Pilih layanan...</option>
+            <option>UI / UX Design</option>
+            <option>Frontend Development</option>
+            <option>Brand Identity</option>
+            <option>Konsultasi</option>
+            <option>Lainnya</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Pesan</label>
+          <textarea placeholder="Ceritakan proyekmu..."></textarea>
+        </div>
+        <button class="btn-submit" onclick="handleSubmit(this)">Kirim Pesan →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="footer-copy">© 2025 Wangsa Rafi. Dibuat dengan ♥ di Sukabumi</div>
+  <ul class="social-links">
+    <li><a href="#">Dribbble</a></li>
+    <li><a href="#">LinkedIn</a></li>
+    <li><a href="#">GitHub</a></li>
+    <li><a href="#">Instagram</a></li>
+  </ul>
+</footer>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const ring   = document.getElementById('cursor-ring');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+  function animateCursor() {
+    cursor.style.left = mx + 'px'; cursor.style.top = my + 'px';
+    rx += (mx - rx) * 0.14; ry += (my - ry) * 0.14;
+    ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+    requestAnimationFrame(animateCursor);
+  }
+  animateCursor();
+
+  // Navbar scroll
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 60);
+  });
+
+  // Reveal on scroll
+  const revealEls = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); }
+    });
+  }, { threshold: 0.12 });
+  revealEls.forEach(el => io.observe(el));
+
+  // Form submit handler
+  function handleSubmit(btn) {
+    btn.textContent = 'Mengirim...';
+    btn.disabled = true;
+    setTimeout(() => {
+      btn.textContent = '✓ Pesan Terkirim!';
+      btn.style.background = '#4a9e6d';
+      setTimeout(() => {
+        btn.textContent = 'Kirim Pesan →';
+        btn.style.background = '';
+        btn.disabled = false;
+      }, 3000);
+    }, 1400);
+  }
+
+  // Smooth scroll for anchor links
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      e.preventDefault();
+      const target = document.querySelector(a.getAttribute('href'));
+      if (target) target.scrollIntoView({ behavior: 'smooth' });
+    });
+  });
+</script>
+</body>
+</html>
