@@ -1,0 +1,34 @@
+# Wangsa Rafi — Portfolio
+
+A modern, elegant portfolio website built with HTML, CSS, and vanilla JavaScript. Featuring smooth animations, custom cursor, and responsive design.
+
+## ✨ Fitur Utama
+
+- **Custom Cursor** - Animated cursor dengan ring effect yang mengikuti pergerakan mouse
+- **Smooth Animations** - Fade-up animations dan reveal-on-scroll effects menggunakan Intersection Observer
+- **Responsive Design** - Mobile-first approach dengan breakpoint di 900px
+- **Modern Styling** - CSS Custom Properties (variables) untuk theme management
+- **Dark Theme** - Sophisticated dark color scheme dengan accent gold
+- **Accessible Forms** - Contact form dengan input validation dan user feedback
+- **Fast Performance** - Pure HTML/CSS/JS tanpa dependencies eksternal
+- **Smooth Scroll** - Anchor link navigation dengan smooth scroll behavior
+
+## 🛠️ Teknologi yang Digunakan
+
+- **HTML5** - Semantic markup structure
+- **CSS3** - Custom properties, Grid, Flexbox, transitions
+- **Vanilla JavaScript** - No frameworks, pure ES6+
+- **Google Fonts** - Cormorant Garamond & DM Sans typefaces
+
+**Browser Support**: Modern browsers (Chrome, Firefox, Safari, Edge)
+
+## 📋 Prasyarat Instalasi
+
+Tidak ada prasyarat instalasi! Portfolio ini adalah **static HTML** yang dapat langsung dibuka di browser.
+
+Untuk development/editing:
+- Text editor (VS Code, Sublime, dll)
+- Browser modern untuk preview
+- Optional: Live Server extension untuk live preview
+
+## 📁 Susunan Project
